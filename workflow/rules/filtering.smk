@@ -2,15 +2,14 @@ rule markDup:
     input:
         bamFile= "pre-analysis/{sample}/STAR/Aligned.sortedByCoord.out.bam"     
     output:
-        bamMarked= "pre-analysis/{sample}/STAR/aligned_markDup.bam",
-        # bamIndex= "pre-analysis/{sample}/STAR/aligned_markDup.bam.bai",
+        bamMarked= "pre-analysis/{sample}/STAR/Aligned.sortedByCoord.markdup.out.bam",
         dupStats="pre-analysis/{sample}/STAR/dupMetrics.tsv" 
     params:
         samtools="-ASO=coordinate --TAGGING_POLICY All --CREATE_INDEX true"
     threads: 4
 
     conda:
-        "ngsmo"
+        "../envs/ngsmo.yaml"
     log:
         "pre-analysis/{sample}/logs/MarkDuplicates.log"
 
@@ -30,7 +29,7 @@ rule index:
     threads: 4
 
     conda:
-        "sambamba"
+        "../envs/sambamba.yaml"
 
     shell:
         """
@@ -47,28 +46,10 @@ rule samtools:
     threads: 4
 
     conda:
-        "ngsmo"
+        "../envs/ngsmo.yaml"
 
     shell:
         """
         samtools flagstat -O tsv -@ {threads} {input} > {output}
-        
-        """
-
-rule mark_dups:
-    input:
-        "pre-analysis/{sample}/STAR/Aligned.sortedByCoord.out.bam"       
-    output:
-        "pre-analysis/{sample}/STAR/Aligned.sortedByCoord.markdup.out.bam" 
-    params:
-        "markdup --show-progress "
-    threads: 4
-
-    conda:
-        "sambamba"
-
-    shell:
-        """
-        sambamba {params} -t {threads} {input} {output}
         
         """

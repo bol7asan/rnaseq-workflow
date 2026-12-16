@@ -1,7 +1,6 @@
 name: sambamba
 channels:
+  - conda-forge
   - bioconda
-  - defaults
 dependencies:
-  - sambamba=0.6.6=2
-prefix: /home/bol7asan/anaconda3/envs/sambamba
+  - sambamba >=0.8.2
