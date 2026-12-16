@@ -1,9 +1,12 @@
-#!/home/bol7asan/anaconda3/envs/bokeh/bin/python
-
 import glob
 import os
-from bokeh.palettes import Category20_20 as colors
 from datetime import date
+
+#Category20, inlined so the script does not need bokeh.
+colors = ['#1f77b4','#aec7e8','#ff7f0e','#ffbb78','#2ca02c','#98df8a',
+          '#d62728','#ff9896','#9467bd','#c5b0d5','#8c564b','#c49c94',
+          '#e377c2','#f7b6d2','#7f7f7f','#c7c7c7','#bcbd22','#dbdb8d',
+          '#17becf','#9edae5']
 
 
 
@@ -28,7 +31,7 @@ for _nn, bwfile in enumerate(bwfiles):
     fp.write('type bigWig \n')
     fp.write('visibility full \n')
     fp.write('shortLabel '+bwfile+'\n')
-    fp.write('color '+hex_to_rgb(colors[_nn])+'\n\n')
+    fp.write('color '+hex_to_rgb(colors[_nn % len(colors)])+'\n\n')
 fp.close()
 
 
@@ -38,7 +41,7 @@ fp.write('hub RNA-Seq_' + str(today) +'\n')
 fp.write('shortLabel RNA-Seq hub\n')
 fp.write('longLabel RNA-Seq hub\n')
 fp.write('genomesFile genomes.txt\n')
-fp.write('email mohammed.alhusayan@pennmedicine.upenn.edu\n')
+fp.write('email ' + snakemake.params.email + '\n')
 fp.write('descriptionUrl none')
 fp.close()
 

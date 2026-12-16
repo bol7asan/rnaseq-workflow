@@ -1,0 +1,16 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "snakemake>=8" pandas
+      - run: |
+          snakemake -s workflow/Snakefile --directory .test \
+            --configfile .test/config.yaml --cores 1 -n

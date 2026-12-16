@@ -39,7 +39,7 @@ rule featureCounts:
         "pre-analysis/{sample}/logs/featureCounts.log"
 
     conda:
-        "ngsmo"
+        "../envs/ngsmo.yaml"
 
     shell:
         """
@@ -47,15 +47,17 @@ rule featureCounts:
         
         """
 rule make_raw_table:
+    input:
+        counts = expand("pre-analysis/{sample}/featureCounts/gene_count.txt", sample=samples)
     output:
         "pre-analysis/count-tables/raw_counts.tab"
     params:
-        countDir = "pre-analysis"
+        samples = samples
 
     threads: 4
 
     conda:
-        "pyngs"
+        "../envs/python.yaml"
 
     script:
         "../scripts/assemble_featureCounts.py"

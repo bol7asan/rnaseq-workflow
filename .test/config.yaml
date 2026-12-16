@@ -1,0 +1,9 @@
+#Configuration used by the CI dry-run.
+ref:
+    species: homo sapiens
+    build: "hg38"
+    blacklist: "resources/blacklist.bed"
+    star: "resources/STAR"
+    star_gtf: "resources/annotation.gtf"
+hub:
+    email: "you@example.org"

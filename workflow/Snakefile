@@ -1,64 +1,53 @@
 import os
-import yaml
 
-# Define the path to the config file
-config_path = "config.yaml"
+if not config:
+    configfile: "config/config.yaml"
+
+# Identify samples from the R1 files; globbing on {read} as well listed every
+# sample once per read file.
+samples = glob_wildcards("data/{sample}_R1.fastq.gz", followlinks=True).sample
 
 
-# Define the data structure for the YAML content
-data = {
-    'ref': {
-        'species': 'homo sapiens',  # Ensemble species name
-        'build': 'GRCh38',            # Genome build
-        'star': '/Users/bol7asan/media/scripts/resources/GRCh38/STAR',  # STAR genome files
-        'star_gtf': '/Users/bol7asan/media/scripts/resources/GRCh38/gencode.v46.chr_patch_hapl_scaff.annotation.gff3'  # GTF file for STAR
-    }
-}
+def reads(sample):
+    return ["R1", "R2"] if os.path.exists(f"data/{sample}_R2.fastq.gz") else ["R1"]
 
-# Check if the config file already exists
-if not os.path.exists(config_path):
-    with open(config_path, 'w') as file:
-        yaml.dump(data, file, default_flow_style=False)
-    print(f"Config file '{config_path}' has been created.")
-else:
-    print(f"Config file '{config_path}' already exists.")
 
-configfile: "config.yaml"
+def fastqc_output():
+    out = []
+    for s in samples:
+        out += expand("pre-analysis/{sample}/fastqc/{sample}_{read}_fastqc.{extension}",
+                      sample=s, read=reads(s), extension=["zip", "html"])
+    return out
 
 # Include additional rule files
 include: "rules/mapping.smk"
 include: "rules/qc.smk"
-# include: "rules/filtering.smk"
-# include: "rules/bamToBw.smk"
-# include: "rules/assemble_counts.smk"
-
-# Identify samples and reads from the fastq files
-samples, reads = glob_wildcards("data/{sample}_{read}.fastq.gz", followlinks=True)
+include: "rules/filtering.smk"
+include: "rules/bamToBw.smk"
+include: "rules/assemble_counts.smk"
 
 ##"Aligned.sortedByCoord.markdup.out.bam","Aligned.sortedByCoord.markdup.out.bam.bai","unfiltered_aligned_stats.tsv"
 # List of alignment files to be generated
-alignment_files = ["Aligned.sortedByCoord.out.bam"]
+alignment_files = ["Aligned.sortedByCoord.out.bam", "Aligned.sortedByCoord.markdup.out.bam",
+                   "Aligned.sortedByCoord.markdup.out.bam.bai", "unfiltered_aligned_stats.tsv"]
 
 # Rule for executing all required tasks
 rule all:
     input:
         # FastQC results
-        expand("pre-analysis/{sample}/fastqc/{sample}_{read}_fastqc.{extension}", sample=samples, read=reads, extension=["zip", "html"]),
-        
-        # # STAR alignment files
+        fastqc_output(),
+
+        # STAR alignment files
         expand("pre-analysis/{sample}/STAR/{file}", sample=samples, file=alignment_files),
-        
-        # # Gene count file
-        # expand("pre-analysis/{sample}/featureCounts/gene_count.txt", sample=samples),
-        
-        # # Count table and alignment stats
-        # "pre-analysis/count-tables/raw_counts.tab",
-        # "pre-analysis/alignment_stats.html",
-        
-        # # UCSC bigWig and track files
-        # expand(os.path.join("pre-analysis", "ucsc", config["ref"]["build"], "{sample}.bw"), sample=samples),
-        # expand(os.path.join("pre-analysis", "ucsc/{file}"), file=[
-        #     os.path.join(config["ref"]["build"], "trackDb.txt"),
-        #     "genomes.txt",
-        #     "hub.txt"
-        # ])
+
+        # Gene counts and the count table
+        expand("pre-analysis/{sample}/featureCounts/gene_count.txt", sample=samples),
+        "pre-analysis/count-tables/raw_counts.tab",
+
+        # UCSC bigWig and track files
+        expand(os.path.join("pre-analysis", "ucsc", config["ref"]["build"], "{sample}.bw"), sample=samples),
+        expand(os.path.join("pre-analysis", "ucsc/{file}"), file=[
+            os.path.join(config["ref"]["build"], "trackDb.txt"),
+            "genomes.txt",
+            "hub.txt"
+        ])

@@ -35,7 +35,7 @@ rule STAR_SE:
         outdir="pre-analysis/{sample}/STAR/"
 
     conda:
-        "star_env"
+        "../envs/star.yaml"
 
     shell:
         """
@@ -62,7 +62,7 @@ rule STAR_PE:
         outdir="pre-analysis/{sample}/STAR/"
 
     conda:
-        "star_env"
+        "../envs/star.yaml"
 
     shell:
         """
